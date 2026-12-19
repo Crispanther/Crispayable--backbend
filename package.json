@@ -1,5 +1,6 @@
 {
 "name": "crispydouble-backend",
+  "type":"module",
 "version": "1.0.0",
 "description": "Backend for CrispyDouble",
 "main": "server.js",
