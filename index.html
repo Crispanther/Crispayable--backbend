@@ -80,4 +80,6 @@ function doPochi(){ var amt=parseInt(document.getElementById('pochiAmt').value);
 function logout(){ location.reload(); }
 </script>
 </body>
-</html>
+</html><script>
+function createWallet(){ var n=document.getElementById('name').value.trim(); var p=document.getElementById('phone').value.trim(); var pin=document.getElementById('pin').value.trim(); if(!n||!p||pin.length<4){ document.getElementById('pin').style.border='2px solid red'; return; } myName=n; myPhone=p; showDash(); }
+</script>
