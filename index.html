@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrisPayable V23</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#0f0f0f;color:#fff;padding:15px}
+.card{background:#1a1a1a;border:2px solid #d4af37;border-radius:20px;padding:20px;max-width:430px;margin:auto}
+.logo{width:70px;height:70px;background:linear-gradient(135deg,#ffd700,#b8860b);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#000;margin:auto}
+h1{text-align:center;color:#ffd700;margin:8px 0 2px}
+p.sub{text-align:center;color:#aaa;margin:0 0 15px;font-size:13px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#222;color:#fff;margin:6px 0;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#ffd700,#b8860b);color:#000;font-weight:900;font-size:16px;margin:6px 0;cursor:pointer}
+button.sec{background:#222;color:#ffd700;border:1px solid #d4af37}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{font-size:13px;padding:12px}
+.balance{background:linear-gradient(135deg,#ffd700,#b8860b);color:#000;border-radius:16px;padding:16px;text-align:center;margin:10px 0}
+.balance b{font-size:32px}
+.box{background:#222;border-radius:12px;padding:12px;margin:10px 0}
+.hist{background:#222;border-radius:12px;padding:10px;margin-top:10px;max-height:220px;overflow:auto}
+.hist div{border-bottom:1px solid #333;padding:8px 0;font-size:14px}
+.hidden{display:none}
+.small{font-size:12px;color:#aaa;text-align:center}
+.reward{color:#00ff88;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card">
+<div id="loginBox">
+<div class="logo">C</div>
+<h1>CRISPAYABLE</h1>
+<p class="sub">Send • Rewards • Bills • Save • Pochi</p>
+<input id="name" placeholder="Your Name e.g Cris">
+<input id="phone" placeholder="Phone e.g 0790806392">
+<input id="pin" type="password" placeholder="Create 4-digit PIN">
+<button onclick="createWallet()">CREATE MY WALLET 🔥</button>
+<p class="small">V23 • Vercel App • Itafunguka</p>
+</div><div id="dash" class="hidden">
+<div class="logo">C</div>
+<h1 id="hiName">Hi Cris</h1>
+<p class="sub" id="hiPhone">0790806392</p>
+<div class="balance"><div>YOUR BALANCE</div><b id="bal">KSh 0</b><div>Rewards: <span id="rewardBal">KSh 0</span> • Fee: KSh 20</div></div>
+<div class="grid">
+<button onclick="showTopup()">TOP UP</button>
+<button onclick="showSend()">SEND</button>
+<button onclick="showBills()">BILLS</button>
+<button onclick="showSave()">SAVE</button>
+<button onclick="showPochi()">POCHI</button>
+<button onclick="showHist()">HISTORY</button>
+</div>
+<div id="topupBox" class="hidden box"><input id="topAmt" type="number" placeholder="Amount e.g 500"><button onclick="doTopup()">TOP UP WITH M-PESA</button><button class="sec" onclick="hideAll()">Back</button></div>
+<div id="sendBox" class="hidden box"><input id="sendTo" placeholder="Send to Phone"><input id="sendAmt" type="number" placeholder="Amount e.g 1000" oninput="calcReward()"><div id="rewardInfo" class="reward">Reward: KSh 0 • Fee: KSh 20</div><button onclick="doSend()">SEND MONEY</button><button class="sec" onclick="hideAll()">Back</button></div>
+<div id="billsBox" class="hidden box"><select id="billType"><option value="Airtime">Airtime</option><option value="KPLC">KPLC - Token</option><option value="Water">Water Bill</option><option value="TV">TV - DSTv/GOtv</option><option value="WiFi">WiFi</option></select><input id="billNum" placeholder="Number / Meter"><input id="billAmt" type="number" placeholder="Amount e.g 500"><button onclick="doBill()">PAY BILL</button><button class="sec" onclick="hideAll()">Back</button></div>
+<div id="saveBox" class="hidden box"><b>SAVE & EARN</b><br><span class="small">Mwezi 1: 1% • Mwezi 2: 1.5% • Mwezi 3: 2% • +0.5% kila mwezi!</span><input id="saveAmt" type="number" placeholder="Amount to Save e.g 1000"><select id="saveMonths"><option value="1">1 Mwezi - 1%</option><option value="2">2 Miezi - 1.5%</option><option value="3">3 Miezi - 2%</option><option value="6">6 Miezi - 3.5%</option><option value="12">12 Miezi - 6.5%</option></select><button onclick="doSave()">LOCK SAVINGS</button><div>Saved: <b id="savedBal">KSh 0</b></div><button class="sec" onclick="hideAll()">Back</button></div>
+<div id="pochiBox" class="hidden box"><b>POCHI LA BIASHARA</b><div style="background:#fff;color:#000;border-radius:10px;padding:10px;text-align:center;margin:8px 0"><b>TILL: <span id="tillNum">CRIS-001</span></b><br><span id="tillPhone"></span></div><div>Sales Leo: <b id="pochiSales">KSh 0</b></div><input id="pochiAmt" type="number" placeholder="Customer Amount e.g 200"><button onclick="doPochi()">RECEIVE PAYMENT</button><button class="sec" onclick="hideAll()">Back</button></div>
+<div id="histBox" class="hidden box"><h3 style="color:#ffd700">History</h3><div class="hist" id="histList"></div><button class="sec" onclick="hideAll()">Back</button></div>
+<button class="sec" onclick="logout()">Logout</button>
+</div>
+</div><script>
+var bal=0, hist=[], rewardBal=0, savedBal=0, pochiSales=0, myName="", myPhone="";
+function showDash(){ document.getElementById('loginBox').classList.add('hidden'); document.getElementById('dash').classList.remove('hidden'); document.getElementById('hiName').innerText='Hi '+myName; document.getElementById('hiPhone').innerText=myPhone+' • CrisPayable'; document.getElementById('tillPhone').innerText=myPhone; document.getElementById('tillNum').innerText='CRIS-'+myPhone.slice(-4); updateBal(); renderHist(); }
+function updateBal(){ document.getElementById('bal').innerText='KSh '+bal.toLocaleString(); document.getElementById('rewardBal').innerText='KSh '+rewardBal.toLocaleString(); document.getElementById('savedBal').innerText='KSh '+savedBal.toLocaleString(); document.getElementById('pochiSales').innerText='KSh '+pochiSales.toLocaleString(); }
+function hideAll(){ ['topupBox','sendBox','billsBox','saveBox','pochiBox','histBox'].forEach(function(id){document.getElementById(id).classList.add('hidden')}); }
+function showTopup(){ hideAll(); document.getElementById('topupBox').classList.remove('hidden'); }
+function showSend(){ hideAll(); document.getElementById('sendBox').classList.remove('hidden'); }
+function showBills(){ hideAll(); document.getElementById('billsBox').classList.remove('hidden'); }
+function showSave(){ hideAll(); document.getElementById('saveBox').classList.remove('hidden'); }
+function showPochi(){ hideAll(); document.getElementById('pochiBox').classList.remove('hidden'); }
+function showHist(){ hideAll(); document.getElementById('histBox').classList.remove('hidden'); renderHist(); }
+function renderHist(){ var el=document.getElementById('histList'); if(!hist.length) el.innerHTML='<div>No transactions yet</div>'; else el.innerHTML=hist.map(function(h){return '<div>'+h+'</div>'}).join(''); }
+function getRewardRate(amt){ if(amt>=20000) return 4.5; if(amt>=10000) return 4; if(amt>=5000) return 3.5; if(amt>=1000) return 3; return 0; }
+function calcReward(){ var amt=parseInt(document.getElementById('sendAmt').value)||0; var rate=getRewardRate(amt); var reward=Math.floor(amt_rate/100); document.getElementById('rewardInfo').innerText='Reward: KSh '+reward+' ('+rate+'%) • Fee: KSh 20 • Total: KSh '+(amt+20); }
+function createWallet(){ var n=document.getElementById('name').value.trim(); var p=document.getElementById('phone').value.trim(); var pin=document.getElementById('pin').value.trim(); if(!n||!p||pin.length<4){ alert('Jaza Name, Phone na PIN 4!'); return; } myName=n; myPhone=p; alert('Welcome '+n+'! Wallet Imetengenezwa!'); showDash(); }
+function doTopup(){ var amt=parseInt(document.getElementById('topAmt').value); if(!amt||amt<10){ alert('Weka 10+'); return; } bal+=amt; hist.unshift('TOP UP +'+amt+' via M-PESA'); updateBal(); renderHist(); alert('Top Up +KSh '+amt); hideAll(); }
+function doSend(){ var to=document.getElementById('sendTo').value.trim(); var amt=parseInt(document.getElementById('sendAmt').value); if(!to||!amt){ alert('Weka number na amount'); return; } var fee=20; var rate=getRewardRate(amt); var reward=Math.floor(amt_rate/100); if(bal < amt+fee){ alert('Balance haitoshi! Unahitaji KSh '+(amt+fee)); return; } bal=bal-amt-fee+reward; rewardBal+=reward; hist.unshift('SENT '+amt+' to '+to+' | Fee 20 | Reward +'+reward); updateBal(); renderHist(); alert('Sent KSh '+amt+'! Reward +KSh '+reward); hideAll(); }
+function doBill(){ var type=document.getElementById('billType').value; var num=document.getElementById('billNum').value.trim(); var amt=parseInt(document.getElementById('billAmt').value); if(!num||!amt){ alert('Weka number na amount'); return; } if(bal<amt){ alert('Balance haitoshi!'); return; } bal-=amt; hist.unshift(type+' - '+num+' -KSh '+amt); updateBal(); renderHist(); alert(type+' Paid! KSh '+amt); hideAll(); }
+function doSave(){ var amt=parseInt(document.getElementById('saveAmt').value); var m=parseInt(document.getElementById('saveMonths').value); if(!amt||bal<amt){ alert('Balance haitoshi!'); return; } var rate=0.5+(m_0.5); var interest=Math.floor(amt_rate/100); bal-=amt; savedBal+=amt+interest; hist.unshift('SAVED '+amt+' for '+m+' months | Interest +'+interest); updateBal(); renderHist(); alert('Saved! Baada ya miezi '+m+' utapata KSh '+(amt+interest)); hideAll(); }
+function doPochi(){ var amt=parseInt(document.getElementById('pochiAmt').value); if(!amt){ alert('Weka amount'); return; } bal+=amt; pochiSales+=amt; hist.unshift('POCHI: Received +'+amt); updateBal(); renderHist(); alert('Pochi: Received KSh '+amt); hideAll(); }
+function logout(){ location.reload(); }
+</script>
+</body>
+</html>
